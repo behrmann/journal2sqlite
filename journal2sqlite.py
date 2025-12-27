@@ -11,16 +11,16 @@ from typing import Iterator
 SCHEMA = """\
 DROP TABLE IF EXISTS journal;
 CREATE TABLE journal (
-  entry JSONB
+  entry JSONB,
+  message TEXT GENERATED ALWAYS AS (json_extract(entry, '$.MESSAGE')) VIRTUAL,
+  uid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._UID') AS INTEGER)) VIRTUAL,
+  gid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._GID') AS INTEGER)) VIRTUAL,
+  pid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._PID') AS INTEGER)) VIRTUAL
 );
+CREATE INDEX idx_journal_uid ON journal(uid);
+CREATE INDEX idx_journal_gid ON journal(gid);
+CREATE INDEX idx_journal_pid ON journal(pid);
 """
-# id INTEGER PRIMARY KEY,\
-# type TEXT GENERATED ALWAYS AS (json_extract(data, '$.type')) VIRTUAL,
-# role TEXT GENERATED ALWAYS AS (json_extract(data, '$.user.role')) VIRTUAL,
-# ts INTEGER GENERATED ALWAYS AS (json_extract(data, '$.ts')) VIRTUAL,
-# user_id INTEGER GENERATED ALWAYS AS (json_extract(data, '$.user.id')) VIRTUAL
-
-# CREATE INDEX idx_journal_foo ON journal(foo);
 
 def journal(*args: str) -> Iterator[str]:
     cmd = ["journalctl", "--no-pager", *args]
