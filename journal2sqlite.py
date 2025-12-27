@@ -11,7 +11,7 @@ from typing import Iterator
 SCHEMA = """\
 DROP TABLE IF EXISTS journal;
 CREATE TABLE journal (
-  entry JSON
+  entry JSONB
 );
 """
 # id INTEGER PRIMARY KEY,\
