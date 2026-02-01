@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 import contextlib
 import itertools
 import sqlite3
@@ -59,18 +60,44 @@ def journal(*args: str) -> Iterator[str]:
 
 
 @contextlib.contextmanager
-def init_db(name: str) -> sqlite3.Connection:
-    con = sqlite3.connect("sdjournal.sqlite")
-    con.executescript(SCHEMA)
+def init_db(name: str, schema: str) -> Iterator[sqlite3.Connection]:
+    con = sqlite3.connect(name)
+    con.executescript(schema)
     con.commit()
     yield con
     con.close()
 
 
+def parse_cli() -> tuple[argparse.Namespace, list[str]]:
+    parser = argparse.ArgumentParser(
+        description="Dump the journal to a sqlite database",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--print-schema",
+        help="Only print the schema and exit",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+    )
+    parser.add_argument(
+        "--db-name",
+        help="Name of the sqlite database file",
+        default="sdjournal.sqlite",
+    )
+    args, journalargs = parser.parse_known_args()
+    return args, journalargs
+
+
 def main():
-    with init_db("sdjournal.sqlite") as con:
+    args, journalargs = parse_cli()
+
+    if args.print_schema:
+        print(SCHEMA)
+        return
+
+    with init_db(args.db_name, SCHEMA) as con:
         cur = con.cursor()
-        for entry in journal("--output", "json", "-n", "1000"):
+        for entry in journal("--output=json", *journalargs):
             cur.execute("INSERT INTO journal VALUES(?)", (entry,))
         con.commit()
 
