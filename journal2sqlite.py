@@ -7,6 +7,7 @@ import itertools
 import sqlite3
 import subprocess
 
+from pathlib import Path
 from typing import Iterator
 
 
@@ -85,6 +86,11 @@ def parse_cli() -> tuple[argparse.Namespace, list[str]]:
         help="Name of the sqlite database file",
         default="sdjournal.sqlite",
     )
+    parser.add_argument(
+        "--schema-file",
+        help="Use the schema from this file instead of the default one",
+        type=Path,
+    )
     args, journalargs = parser.parse_known_args()
     return args, journalargs
 
@@ -92,11 +98,16 @@ def parse_cli() -> tuple[argparse.Namespace, list[str]]:
 def main():
     args, journalargs = parse_cli()
 
+    if args.schema_file:
+        schema = args.schema_file.read_text()
+    else:
+        schema = SCHEMA
+
     if args.print_schema:
-        print(SCHEMA)
+        print(schema)
         return
 
-    with init_db(args.db_name, SCHEMA) as con:
+    with init_db(args.db_name, schema) as con:
         cur = con.cursor()
         for entry in journal("--output=json", *journalargs):
             cur.execute("INSERT INTO journal VALUES(?)", (entry,))
