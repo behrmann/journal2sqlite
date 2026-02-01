@@ -9,6 +9,13 @@ from typing import Iterator
 
 
 SCHEMA = """\
+PRAGMA journal_mode=WAL;
+PRAGMA synchronous=NORMAL;
+PRAGMA wal_autocheckpoint=4000;
+PRAGMA mmap_size=1073741824;
+PRAGMA temp_store=MEMORY;
+PRAGMA cache_size=-262144;
+
 DROP TABLE IF EXISTS journal;
 CREATE TABLE journal (
   entry JSONB,
