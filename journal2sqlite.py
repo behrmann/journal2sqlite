@@ -22,11 +22,23 @@ CREATE TABLE journal (
   message TEXT GENERATED ALWAYS AS (json_extract(entry, '$.MESSAGE')) VIRTUAL,
   uid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._UID') AS INTEGER)) VIRTUAL,
   gid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._GID') AS INTEGER)) VIRTUAL,
-  pid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._PID') AS INTEGER)) VIRTUAL
+  pid INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$._PID') AS INTEGER)) VIRTUAL,
+  cmdline TEXT GENERATED ALWAYS AS (json_extract(entry, '$._CMDLINE')) VIRTUAL,
+  hostname TEXT GENERATED ALWAYS AS (json_extract(entry, '$._HOSTNAME')) VIRTUAL,
+  transport TEXT GENERATED ALWAYS AS (json_extract(entry, '$._TRANSPORT')) VIRTUAL,
+  boot_id TEXT GENERATED ALWAYS AS (json_extract(entry, '$._BOOT_ID')) VIRTUAL,
+  machine_id TEXT GENERATED ALWAYS AS (json_extract(entry, '$._MACHINE_ID')) VIRTUAL,
+  systemd_unit TEXT GENERATED ALWAYS AS (json_extract(entry, '$._SYSTEMD_UNIT')) VIRTUAL,
+  realtime_timestamp INTEGER GENERATED ALWAYS AS (CAST(json_extract(entry, '$.__REALTIME_TIMESTAMP') AS INTEGER)) VIRTUAL,
+  realtime_timestamp_datetime TEXT GENERATED ALWAYS AS (datetime(CAST(json_extract(entry, '$.__REALTIME_TIMESTAMP') AS FLOAT) / 1000000, 'unixepoch')) VIRTUAL
 );
 CREATE INDEX idx_journal_uid ON journal(uid);
 CREATE INDEX idx_journal_gid ON journal(gid);
 CREATE INDEX idx_journal_pid ON journal(pid);
+CREATE INDEX idx_journal_cmdline ON journal(cmdline);
+CREATE INDEX idx_journal_boot_id ON journal(boot_id);
+CREATE INDEX idx_journal_systemd_unit ON journal(systemd_unit);
+CREATE INDEX idx_journal_realtime_timestamp_datetime ON journal(realtime_timestamp_datetime);
 """
 
 def journal(*args: str) -> Iterator[str]:
